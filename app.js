@@ -417,6 +417,12 @@ function clipBounds() {
   const hasDuration = Number.isFinite(duration) && duration > 0.2;
   const videoEnd = hasDuration ? duration : 600;
   const maxStart = Math.max(0, videoEnd - 0.2);
+  // The time controls step in tenths, while probed media durations often do
+  // not (for example 4.88s). Keep the displayed 4.9 value inside the native
+  // input's range; the values returned below remain clamped to the true media
+  // duration so FFmpeg never processes beyond the source.
+  const inputMaxStart = Math.ceil(maxStart * 10) / 10;
+  const inputMaxEnd = Math.ceil(videoEnd * 10) / 10;
   let start = Number(startNum.value);
   let end = Number(endNum.value);
   if (!Number.isFinite(start)) start = 0;
@@ -424,14 +430,14 @@ function clipBounds() {
   start = Math.min(Math.max(0, start), maxStart);
   end = Math.min(videoEnd, Math.max(start + 0.2, end));
   const length = end - start;
-  startInput.max = String(maxStart);
-  endInput.max = String(videoEnd);
+  startInput.max = String(inputMaxStart);
+  endInput.max = String(inputMaxEnd);
   startInput.value = start.toFixed(1);
   endInput.value = end.toFixed(1);
   startNum.value = start.toFixed(1);
   endNum.value = end.toFixed(1);
-  startNum.max = String(maxStart);
-  endNum.max = String(videoEnd);
+  startNum.max = String(inputMaxStart);
+  endNum.max = String(inputMaxEnd);
   startLabel.textContent = `${start.toFixed(1)}초`;
   endLabel.textContent = `${end.toFixed(1)}초`;
   const frames = Math.max(1, Math.round(length * 30));

@@ -14,8 +14,8 @@
 
   async function start() {
     try {
-      await addScript("app.js");
-      await addScript("editor.js");
+      await addScript("app.js?v=1");
+      await addScript("editor.js?v=1");
     } catch (error) {
       const msg = error.message || "화면을 불러오지 못했습니다.";
       if (engine) engine.textContent = msg;
